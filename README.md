@@ -4,35 +4,49 @@ Final project for the Machine Learning course.
 
 The goal is to predict `annual_claim_cost`: the total cost of claims a driver will cost the insurance company during the policy year (0 if there was no claim, about 65% of drivers). The model uses only fields that are known **before the contract is signed**.
 
-<!-- TODO (block 3): one or two sentences with the final CV results of both models -->
+**Results (10-fold cross validation, same folds for all models):**
+
+| Model | RMSE | MAE | R² |
+|---|---|---|---|
+| Baseline (always predict the mean) | 7,538.3 | 4,196.3 | 0 |
+| ElasticNet, tuned (alpha 0.01, l1_ratio 0.5) | 6,621.7 | 3,663.4 | 0.228 |
+| Random Forest (min_samples_leaf 20) | 6,499.2 | 3,436.4 | 0.256 |
+| **ElasticNet with pairwise interactions (alpha 3, l1_ratio 0.5), submitted** | **6,413.9** | **3,425.4** | **0.275** |
 
 ## Repository structure
+
+<!-- TODO (block 5): update after the Random Forest and fairness cells are merged into notebook.ipynb -->
 
 | File | Description |
 |---|---|
 | `notebook.ipynb` | Main notebook: all final code, in the order of the assignment sections |
 | `dataset.csv` | Training data: 45,000 drivers, 30 columns |
-| `model.pkl` | Trained ElasticNet pipeline (used for the held-out test) <!-- TODO (block 4) --> |
+| `model.pkl` | Trained ElasticNet pipeline with interactions, used for the held-out test |
 | `requirements.txt` | Libraries and exact versions |
 | `report.pdf` | Project report <!-- TODO (block 6) --> |
-| `cleaning_driver.ipynb`, `daniel_prepare.ipynb`, `target_eda.ipynb` | Exploration notebooks (cleaning of columns A–M and N–X, target exploration) |
 | `AI usage log.ipynb` | Log of AI consultations (also in the report appendix) |
+| `cleaning_driver.ipynb`, `daniel_prepare.ipynb`, `target_eda.ipynb` | Exploration notebooks: cleaning of columns A–M and N–X, target exploration |
+| `driver_features.ipynb`, `vehicle_features.ipynb` | Feature engineering exploration: driver and vehicle features |
+| `rf_complexity.ipynb` | Working notebook: Random Forest and complexity curve (section 5) |
+| `fairness.ipynb` | Working notebook: fairness analysis (section 7) |
+| `rf_cv_predictions.csv`, `en_cv_predictions.csv` | Out-of-fold predictions of the Random Forest and the submitted model, with fold numbers |
+| `complexity_results.csv`, `complexity_curve.png` | Complexity curve results and plot |
 
 ## Setup
 
-Python 3.10 or newer.
+Python 3.12.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/liadrimer/car-insurance-claim-prediction.git
 cd car-insurance-claim-prediction
 pip install -r requirements.txt
 ```
 
-The library versions in `requirements.txt` must be installed exactly as listed, because `model.pkl` can only be loaded with the same scikit-learn version it was saved with.
+The library versions in `requirements.txt` must be installed exactly as listed, because `model.pkl` can only be loaded reliably with the same scikit-learn version it was saved with (1.9.1).
 
 ## How to run
 
-Open `notebook.ipynb` and run all cells (**Restart & Run All**). The notebook reads `dataset.csv` from the repository root and runs end-to-end. All randomness uses `random_state=42`.
+Open `notebook.ipynb` and run all cells (**Restart & Run All**). The notebook reads `dataset.csv` from the repository root and runs end-to-end. All randomness uses `random_state=42`. The cross validation of the interaction model takes a few minutes per setting.
 
 ## Test-time usage
 
@@ -47,15 +61,12 @@ X = prepare_data(df_test)
 y_pred = model.predict(X)
 ```
 
-`prepare_data(df)` receives a DataFrame in the raw structure of `dataset.csv` (with or without the target column) and returns the 22 model columns in a fixed order. It applies fixed cleaning rules only and learns nothing from the data, so it works on a single row as well as on thousands. It was tested on 12 types of edge-case input (single rows, empty rows, dirty values, shuffled and extra columns, missing target).
-
-<!-- TODO (block 2): update the column count after adding the engineered features -->
+`prepare_data(df)` receives a DataFrame in the raw structure of `dataset.csv` (with or without the target column) and returns the 30 model columns in a fixed order: 22 original columns and 8 engineered features. It applies fixed cleaning rules only and learns nothing from the data, so it works on a single row as well as on thousands. It passed 13 edge-case checks: single rows, an empty row, the whole file read as text, dirty values in every column, shuffled and extra columns without the target, zero rows, a duplicated index, and the registration caps.
 
 ## Model
 
-<!-- TODO (block 3): describe the final pipeline -->
-- **ElasticNet** (submitted in `model.pkl`): a single scikit-learn Pipeline with imputation, scaling and one-hot encoding, tuned with 10-fold cross validation.
-- **Random Forest**: for comparison and for the complexity curve only.
+- **Submitted model (`model.pkl`):** one scikit-learn Pipeline. Numeric columns: median imputation with missing-value indicators, then scaling. Text columns: a separate "missing" category, then one-hot encoding that ignores unknown values. Then all pairwise interactions (63 columns become 2,016), a second scaling step, and ElasticNet (alpha 3, l1_ratio 0.5). Chosen with 10-fold cross validation.
+- **Random Forest:** for comparison, the complexity curve and error analysis only. It is not saved to `model.pkl`.
 
 All preprocessing is fitted inside the Pipeline, on the training fold only.
 
