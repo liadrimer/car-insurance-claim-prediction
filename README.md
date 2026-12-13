@@ -90,5 +90,4 @@ All preprocessing is fitted inside the Pipeline, on the training fold only.
 Five columns are created during or at the end of the policy year and are removed: `claim_count`, `at_fault`, `days_to_settlement`, `police_report_filed`, `current_premium`. Two identifier columns are also removed: `customer_id_hash`, `agent_code`. See the data leakage section in the notebook for the evidence.
 
 ## Authors
-
-<!-- TODO: names -->
+Liad Rimer & Daniel Cohen
