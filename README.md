@@ -4,14 +4,14 @@ Final project for the Machine Learning course.
 
 The goal is to predict `annual_claim_cost`: the total cost of claims a driver will cost the insurance company during the policy year (0 if there was no claim, about 65% of drivers). The model uses only fields that are known **before the contract is signed**.
 
-**Results (10-fold cross validation, same folds for all models):**
+**Results (10-fold cross validation, same folds for all models; mean ± standard deviation across the folds):**
 
 | Model | RMSE | MAE | R² |
 |---|---|---|---|
-| Baseline (always predict the mean) | 7,538.3 | 4,196.3 | 0 |
-| ElasticNet, tuned (alpha 0.01, l1_ratio 0.5) | 6,621.7 | 3,663.4 | 0.228 |
-| Random Forest (min_samples_leaf 20) | 6,499.2 | 3,436.4 | 0.256 |
-| **ElasticNet with pairwise interactions (alpha 3, l1_ratio 0.5), submitted** | **6,413.9** | **3,425.4** | **0.275** |
+| Baseline (always predict the mean) | 7,538.3 ± 478.7 | 4,196.3 ± 95.2 | 0.000 ± 0.000 |
+| ElasticNet, tuned (alpha 0.01, l1_ratio 0.5) | 6,621.7 ± 379.0 | 3,663.4 ± 68.2 | 0.228 ± 0.015 |
+| Random Forest (min_samples_leaf 20) | 6,499.2 ± 387.3 | 3,436.4 ± 80.1 | 0.256 ± 0.016 |
+| **ElasticNet with pairwise interactions (alpha 3, l1_ratio 0.5), submitted** | **6,413.9 ± 372.3** | **3,425.4 ± 82.3** | **0.275 ± 0.022** |
 
 ## Repository structure
 
@@ -21,7 +21,7 @@ The goal is to predict `annual_claim_cost`: the total cost of claims a driver wi
 | `dataset.csv` | Training data: 45,000 drivers, 30 columns |
 | `model.pkl` | Trained ElasticNet pipeline with interactions, used for the held-out test |
 | `requirements.txt` | Libraries and exact versions |
-| `report.pdf` | Project report <!-- TODO --> |
+| `report.pdf` | Project report (8 pages + AI usage log appendix) |
 | `AI usage log.ipynb` | Log of AI consultations (also in the report appendix) |
 | `complexity_results.csv`, `complexity_curve.png` | Random Forest complexity curve results and plot (created by the notebook) |
 | `cleaning_driver.ipynb`, `daniel_prepare.ipynb`, `target_eda.ipynb` | Exploration notebooks: cleaning of columns A–M and N–X, target exploration |
@@ -41,7 +41,7 @@ The exploration and working notebooks document how the work developed. Their fin
 7. Random Forest and complexity curve
 8. Training and saving `model.pkl`, with a grader simulation on the saved file
 9. Error analysis: largest errors, comparison with the Random Forest, flagging expensive drivers
-10. Fairness analysis: gender, country and missing annual km
+10. Fairness analysis: gender, country and missing annual km, a bias chart, and an experiment showing that the ElasticNet penalty causes the country bias
 
 ## Setup
 
@@ -90,4 +90,5 @@ All preprocessing is fitted inside the Pipeline, on the training fold only.
 Five columns are created during or at the end of the policy year and are removed: `claim_count`, `at_fault`, `days_to_settlement`, `police_report_filed`, `current_premium`. Two identifier columns are also removed: `customer_id_hash`, `agent_code`. See the data leakage section in the notebook for the evidence.
 
 ## Authors
+
 Liad Rimer & Daniel Cohen
